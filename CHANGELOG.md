@@ -1,6 +1,6 @@
 # Changelog
 
-Versions match `plugin.json` and `.github/plugin/marketplace.json`.
+Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
 ## 1.2.0 - Clock rules for tests (2026-11-22)
 - `clean-code`: a test may not use the wall clock. Repeatable means a fixed, injected clock; `LocalDate.now()` and `Thread.sleep` in a test are findings.

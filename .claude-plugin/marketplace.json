@@ -1,0 +1,17 @@
+{
+  "name": "design-skills",
+  "owner": { "name": "design-skills maintainer" },
+  "metadata": {
+    "description": "Design Skills: reasoning about software design, from a function to service boundaries.",
+    "version": "1.2.0"
+  },
+  "plugins": [
+    {
+      "name": "design-skills",
+      "source": "./",
+      "description": "Six skills: software-design, refactor-proposal, clean-code, tdd, software-architecture, architecture-diagram.",
+      "version": "1.2.0",
+      "license": "Apache-2.0"
+    }
+  ]
+}

@@ -41,6 +41,15 @@ cp -R design-skills/skills/* your-project/.claude/skills/
 
 Claude Code picks up any folder under `.claude/skills/` that contains a `SKILL.md`. Invoke a skill with `/software-design`, `/refactor-proposal`, `/architecture-diagram`, and so on, or let Claude load it when the description matches the task.
 
+As a plugin, in a terminal with Claude Code, with `OWNER` replaced by the GitHub account this repo lives under:
+
+```sh
+claude plugin marketplace add OWNER/design-skills
+claude plugin install design-skills@design-skills
+```
+
+Claude Code reads the marketplace from `.claude-plugin/marketplace.json`. It lists the same plugin as `.github/plugin/marketplace.json`, with this repo itself as the source (`"./"`); change the version in both together. Installed this way the skills carry the plugin's name, as in `/design-skills:software-design`. Use the plugin or the copied folders, not both, or each skill is offered twice.
+
 ### GitHub Copilot
 
 The same files work unchanged. Each skill is a folder with a `SKILL.md` whose frontmatter has only `name` and `description`, which is the shared Agent Skills format Copilot reads.
