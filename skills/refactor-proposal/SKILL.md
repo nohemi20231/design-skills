@@ -7,6 +7,8 @@ description: Use when planning, writing, or reviewing a refactor. Covers writing
 
 A refactor is justified by a concrete new ask, not by taste. The proposal exists to show that the current design cannot take the new ask cheaply, and that a specific set of changes will make it affordable. The `software-design` skill explains why affordability of change is the measure. The `clean-code` skill has the catalog of smells and refactorings. The `tdd` skill governs how to keep behavior pinned while you change structure.
 
+This skill covers refactors that need a proposal: a change of structure beyond the lines the current change already touches. The refactor step of a TDD cycle, and cleaning up code a change already touches, need no ask; they stay in that change's pull request (the `clean-code` Boy Scout rule).
+
 ## Check whether the ask needs a refactor
 
 Try the ask against the current design before proposing anything. Sketch the smallest change that delivers it and look at what that change costs.
@@ -20,7 +22,7 @@ A refactor comes first when bolting the ask on would mean any of these:
 - making the same edit in several places that have to stay in step
 - giving a second meaning to an existing null, default, or sentinel
 
-Weigh that against how often the ask recurs. If this is the first ask of its kind and bolting on costs one small copy, bolting on can still be right, because one copy costs less than an abstraction guessed from a single case. Name the duplication you are leaving behind and refactor when the next ask of the same kind arrives. The `software-design` skill covers this as just-in-time design.
+Weigh that against how often the ask recurs. If this is the first ask of its kind and bolting on costs one small copy, bolting on can still be right, because one copy costs less than an abstraction guessed from a single case. Name the duplication you are leaving behind and refactor when the next ask of the same kind arrives. This covers a copy only; a new case never goes in as a branch or a flag (`clean-code`, Choosing behavior). The `software-design` skill covers this as just-in-time design.
 
 ## Write the proposal first
 
@@ -72,7 +74,7 @@ If the design works only for the values it was written with, it is not scalable.
 
 A flag here means a boolean or mode value in the code's own logic: a flag argument, an `isX` field, a status boolean that is passed along so something else can branch on it. Try not to use them. A flag almost always exists to drive an if/else somewhere else, which means the behavior lives in two places and the reader has to find both. Instead, have the thing mean what it means: a named type, a strategy, a value object, or two well-named methods. If a flag survives, it should be the exception you can explain.
 
-Release toggles are not the target. A feature flag that gates a rollout and is deleted when the rollout is done is a deployment tool, not a design smell.
+Release toggles are not the target. A feature flag that gates a rollout and is deleted when the rollout is done is a deployment tool, not a design smell. The toggle selects an implementation at wiring time, not through an `if`.
 
 ### Values whose meaning is unclear
 
@@ -86,7 +88,7 @@ Put the error handling in a single place, so that when an exception is thrown yo
 
 The test diff tells you what the refactor really did, often more honestly than the description. It can only tell you about code that tests exercise, so check that first: find the tests that call the changed code, or run coverage on the changed files. Then read the diff:
 
-- **Many existing tests had to change** and the behavior did not: this probably means the code is coupled to concrete classes where it should depend on interfaces. Tests that reach through the interface should survive an internal reshuffle. Treat it as a signal to introduce the interface, not to rewrite the tests.
+- **Many existing tests had to change** and the behavior did not: this probably means the tests reach past a boundary into concrete classes they should not see. Tests that go through the module's public API, or through an interface at a real boundary, survive an internal reshuffle. Treat it as a signal to move the tests to that API, or to introduce the interface at the boundary (the interface rubric in `software-design`), not to rewrite the tests.
 - **Many new tests had to be added**: this is probably a sign of extracting code out into its own new method or class. That is usually good. Check that the new tests cover the extracted unit and that the old tests still cover the caller.
 - **Tests did not change at all**: if tests cover the changed code, the behavior is pinned, and this is the refactor you want. If nothing covers it, nothing is pinned, and an untouched suite only means no test was looking. Ask for the validation table from "Automate the validation" to land first.
 - **Tests were deleted**: ask why, every time.
@@ -100,8 +102,8 @@ Get sample data of the real inputs and the questions the system has to answer ab
 Concretely:
 
 1. Collect a representative sample of real inputs, including the odd ones.
-2. Record the expected answer for each, from the current system or from a domain expert.
-3. Turn that into a table-driven test that runs in seconds.
+2. Write the expected answer for each as a literal, worked out by hand or with a domain expert, then run the current system. A mismatch is a bug to note or an expectation to recheck, never a value copied from the output.
+3. Turn that into a table-driven test that runs in seconds. It passes on its first run by design; prove it can fail as the `tdd` skill describes under "Pinning code that already works".
 4. Only then start the refactor. Every step must keep the table green.
 
 ## Steps

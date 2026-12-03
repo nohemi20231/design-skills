@@ -62,7 +62,7 @@ The file has these sections, in order:
    - publishes events
    - consumes events
 6. **Key flows**: Mermaid `sequenceDiagram`s for two to five critical flows.
-7. **Decisions**: links to ADRs.
+7. **Decisions**: links to the ADRs (`docs/architecture/adr/`, unless the repo keeps them elsewhere).
 8. **Last updated**: a date, plus a short changelog.
 
 ## Rules
@@ -71,4 +71,4 @@ The file has these sections, in order:
 - One fact lives in one place. Keep the diagram and the service catalog consistent with each other.
 - Keep each diagram readable, at roughly 15 nodes or fewer. Split by level of detail rather than cramming.
 - Use the same names as the code (service names, module names, topic names).
-- Describe the system as it is. Put planned changes in a clearly marked **Proposed** section, never mixed into the current state.
+- Describe the system as it is. Put planned changes in a clearly marked **Proposed** section, never mixed into the current state. A design that is not built yet, such as a blueprint record under `docs/architecture/diagrams/`, is linked from the **Proposed** section, never copied into this file. Once it is built, update the current-state sections from the code and keep the link only as design history; the current state lives only in this file.

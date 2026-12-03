@@ -2,6 +2,15 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.4.0 - One owner per rule (2026-12-02)
+- `clean-code`: new "Choosing behavior" section: no `if`, `switch`, ternary or sealed-type `switch`, guard clauses included. Behavior goes through interfaces, lookup maps, rule objects or streams; validation through `Optional` or rule lists. The rule of three does not apply to replacing a conditional.
+- `clean-code`: an unknown value from another system fails closed (an `UNKNOWN` constant, the item unusable, an alert) instead of failing fast. Records count as value objects for the getter rule, and setters go on neither. `Optional` may also be a local validation chain. DIP defers to the interface rubric in `software-design`.
+- `tdd`: interactions are checked on a recording fake, never on a mock; time comes from an injected `Clock`, never a mock; null input moves to the error paths. New section "Pinning code that already works" for characterization tests.
+- `software-design`: new interface rubric: an interface needs several implementations now, a port to the outside world, an inverted dependency, outside consumers or an extension point. Across a boundary, depend on a port you own or on the API the other module publishes. "Correct" heads the characteristics and the review order, and "easy to test" and "robust" rank above "readable".
+- `refactor-proposal`: covers refactors that need a proposal; clean-up of code a change already touches stays in that change. Expected answers in the validation table are literals worked out by hand before the run, never copied from the output. A first ask may leave a copy, never a branch or a flag. Tests that break on a reshuffle point to a boundary, not to a new interface inside a module.
+- `software-architecture`: ADRs live in `docs/architecture/adr/` and record evidence, rules applied, reversibility and debt risk.
+- `architecture-diagram`: a design that is not built yet is linked from the Proposed section, never copied.
+
 ## 1.3.0 - Refactor check and test coverage (2026-11-29)
 - `refactor-proposal`: decides first whether the ask needs a refactor. An ask that goes in at one place gets a sentence and the change, not a proposal. Four signals mean a refactor comes first: a copy with a changed value, a new flag or branch, the same edit in several places, a second meaning for a null or default.
 - `refactor-proposal`: reading a refactor pull request by its test diff starts with coverage. Unchanged tests pin behavior only for code that tests exercise; on uncovered code the validation table lands first.
