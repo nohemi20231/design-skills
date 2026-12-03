@@ -40,15 +40,16 @@ When you look at a pull request and ask "is this good, is it OK, does it need im
 
 | Characteristic | What to ask |
 |---|---|
+| Correct | Does it do what the requirements say, error paths included? |
 | Simple, fewer moving parts | Is there anything here the requirements do not need? |
 | Relevant | Does it meet the requirements and the use cases, no more and no less? |
 | High cohesion | Does each unit do one thing and one thing only? |
-| Low, loose coupling | Does it depend on stable things (interfaces) rather than unstable ones (concrete classes)? |
-| Readable, understandable | Can a teammate with similar background read the intent without asking? |
+| Low, loose coupling | Does it depend on stable things rather than unstable ones: across a boundary, an interface instead of another module's concrete class? |
 | Easy to test | If you catch yourself saying "hmm, this code is hard to test", the design needs to change. Hard to test is a design signal, not a testing problem. |
-| Easy to change, maintainable | How much would the obvious next requirement cost? |
-| Right level of abstraction | Are details hidden where they belong, and nothing abstracted that has only one use? |
 | Robust | How does it handle errors and failure? Is the error handling in one place? |
+| Readable, understandable | Can a teammate with similar background read the intent without asking? |
+| Easy to change, maintainable | How much would the obvious next requirement cost? |
+| Right level of abstraction | Are details hidden where they belong, and nothing abstracted that has one use and no boundary to protect (see the interface rubric)? |
 | Good structure | Is the code organized so the reader finds things where they expect them? |
 | Flexible, extensible, reusable | Treat these as *warnings*, not goals. Each is a slippery slope toward complexity. Only pursue them when a requirement asks for them. |
 
@@ -62,7 +63,18 @@ Care about cohesion because it minimizes the code, and the frequency of change o
 
 Aim for low coupling and loose coupling.
 
-Loose coupling means **depend on what is more stable.** An interface is more stable than a class, so depend on the interface. If what you depend on is less stable, such as a concrete class, that dependency will drag you along every time it changes. This is the practical form of the Dependency Inversion Principle.
+Loose coupling means **depend on what is more stable.** Across a boundary that is an interface: for a vendor, the database or the clock, a port owned by the side that uses it; for another module or service, the API that module publishes. A concrete class on the other side would drag you along every time it changes. Inside one module with one implementation, the concrete class is the stable thing, and an interface in front of it is an abstraction with only one use. The interface rubric below decides. This is the practical form of the Dependency Inversion Principle.
+
+### Interface rubric
+
+An interface is justified when at least one holds:
+1. Several implementations exist now, in code or required by the current change (two payment providers, SMS and WhatsApp). A strategy, rule object or handler that replaces a conditional counts: each case is one implementation.
+2. It is a port to the outside world (database, external API, message broker, clock, storage, an LLM or telephony provider) and the domain must stay independent of it. `java.time.Clock` already is one: inject it, no wrapper.
+3. It inverts a dependency so domain code does not depend on an outer layer.
+4. Other modules, services or teams code against it (a module's published API, API clients, published event schemas).
+5. It is an extension point others plug into.
+
+It is not justified when there is one implementation and no boundary to protect (the `FooService` + `FooServiceImpl` default), when it exists only for mocking, or when it holds data (use a record or value object). When a second implementation arrives, extract the interface then.
 
 ### Readability
 
@@ -114,7 +126,7 @@ Walk the characteristics table. For each finding, give:
 - the economic consequence (what future change gets more expensive, or what breaks)
 - the smaller alternative
 
-Order findings by cost of leaving them: cohesion and coupling first, then testability and robustness, then readability. Finish by naming anything in the change that exists for a requirement nobody has, and recommend removing it.
+Order findings by cost of leaving them: correctness first (a bug outranks any design finding, see `clean-code`), then cohesion and coupling, then testability and robustness, then readability. Finish by naming anything in the change that exists for a requirement nobody has, and recommend removing it.
 
 ### When tempted to add extensibility
 

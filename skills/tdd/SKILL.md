@@ -24,23 +24,45 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 4. Repeat. Each cycle should take minutes. If a step gets large, back out and pick a smaller test.
 
 ## Choosing the next test
-- Start with the degenerate case: empty input, zero, null, or the simplest happy path.
+- Start with the simplest valid case: an empty input or the simplest happy path.
 - Then add one dimension of variation at a time.
 - **Triangulate**: add a second example to force out the fake implementation.
-- Leave error paths and boundaries for after the core behavior works, but before you call the feature done.
+- Leave error paths, invalid input (null, malformed) and boundaries for after the core behavior works, but before you call the feature done.
 
 ## Good tests
 - Test observable behavior through the public API, never private methods or internals.
 - Each test checks one behavior and is named for it (`shouldRejectOrder_whenStockIsInsufficient`).
 - Structure each test as Arrange-Act-Assert. Keep tests independent and deterministic.
-- Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` fixed clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
+- Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` mutable clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
+
+## Pinning code that already works
+Before refactoring or changing code that has no tests, pin its current behavior with characterization tests:
+1. Pick representative inputs, including the odd ones, and write each expected answer as a literal, worked out by hand or with a domain expert, before running the code.
+2. Run the code. A mismatch is a bug to note or an expectation to recheck, never a value copied from the output.
+3. Once the expectations hold, these tests pass on their first run, and that is expected. Prove each can fail: change the production code on purpose (a constant, a mapping, a boundary), watch a test go red, then undo the change.
+4. Refactor with the suite green. New behavior goes back to red-green-refactor.
 
 ## Test doubles
 - Prefer real objects and in-memory fakes.
-- Mock only at architectural boundaries: external services, messaging, and the clock. Don't mock what you don't own.
+- Double only at architectural boundaries (external services, messaging, the database), through your own port. Don't mock types you don't own.
   - Wrap third-party code in an adapter and test the adapter with integration tests.
-- Verify interactions only when the interaction is the behavior, such as sending an event or an email.
+- Time comes from an injected `java.time.Clock`, which is already a port: no wrapper, a fixed or mutable one in tests, never a mock.
+- Verify an interaction only when it is the behavior, such as sending an event or an email, and verify it on a recording fake: assert what the fake captured. Never assert on a mock itself.
+
+```java
+final class RecordingMailer implements Mailer {
+    private final List<Mail> sent = new ArrayList<>();
+
+    public void send(Mail mail) {
+        sent.add(mail);
+    }
+
+    List<Mail> sent() {
+        return List.copyOf(sent);
+    }
+}
+```
 
 ## Testing levels
 - **Unit tests** cover domain logic. These are the bulk of the suite.
@@ -53,7 +75,7 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
   3. Finish when the acceptance test passes.
 
 ## Java / Spring Boot notes
-- Use JUnit 5 and AssertJ. Use Mockito sparingly, and only at boundaries.
+- Use JUnit 5 and AssertJ. Use Mockito sparingly, only at boundaries, to stub answers; check interactions on a recording fake, not with `verify`.
 - Unit-test domain and service classes without Spring. Construct them directly.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.

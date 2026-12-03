@@ -91,13 +91,17 @@ Handle each consistently across the system, through a platform library, gateway,
 - feature flags
 
 ## Architecture decision record template
-Store ADRs in `docs/adr/NNNN-title.md`:
+Store ADRs in `docs/architecture/adr/NNNN-title.md`, next to the diagrams under `docs/architecture/`. A repo that already keeps its ADRs elsewhere keeps its location.
 - **Title**
-- **Status**: proposed, accepted, or superseded
+- **Status**: proposed, accepted, or superseded (name the ADR that supersedes it)
 - **Context**: forces and constraints
 - **Decision**
 - **Alternatives considered**
+- **Evidence**: the requirement, code or source each claim rests on
+- **Rules applied**: rule ids, when the repo has a rulebook
+- **Reversibility and debt risk**: two-way or one-way door; debt risk low, medium or high
 - **Consequences**: positive and negative
+- **Impact list**: the other owners the decision affects and what each must update, when the repo uses blueprint
 
 ## Output formats
 - **For a design**, give these in order:

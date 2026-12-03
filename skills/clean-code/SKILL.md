@@ -28,19 +28,32 @@ Apply this skill whenever you produce or review code. System structure questions
 - Avoid hidden side effects. Apply command-query separation: a function either changes state or returns a value.
 - Prefer returning new values to mutating arguments.
 
+## Choosing behavior
+- No `if`, no `switch`, no ternary, and no `switch` over sealed types, guard clauses included.
+- Choose behavior with an interface and its implementations, a lookup map, a list of rule objects, or `filter` and `map` on a stream.
+- An enum that drives behavior carries it: a method on each constant, or an `EnumMap` from constant to handler.
+- Validation follows the same rule: `Optional` with `filter` and `orElseThrow`, or a list of validation rules, each throwing its own specific exception.
+
+```java
+Money amount = Optional.ofNullable(raw)
+        .filter(value -> value.signum() > 0)
+        .map(Money::new)
+        .orElseThrow(() -> new InvalidAmountException(raw));
+```
+
 ## Classes and modules
 **SOLID**
 - **SRP**: one reason to change, meaning one actor or stakeholder.
 - **OCP**: extend behavior by adding types or strategies, not by editing switch statements.
 - **LSP**: subtypes honor the base contract. Don't override a method only to throw `UnsupportedOperationException`.
 - **ISP**: prefer small, client-specific interfaces to fat ones.
-- **DIP**: depend on abstractions. High-level policy never imports low-level detail.
+- **DIP**: depend on abstractions. High-level policy never imports low-level detail. Whether a boundary needs an interface is decided by the interface rubric in `software-design`.
 
 **Also**
 - High cohesion inside a unit, low coupling between units.
 - Law of Demeter: talk to direct collaborators. Avoid chains like `a.getB().getC().doX()`.
 - Prefer composition to inheritance.
-- Tell, don't ask: put behavior next to the data it uses. Getters and setters that expose internals are fine only on DTOs.
+- Tell, don't ask: put behavior next to the data it uses. Accessors are fine on DTOs and value objects, setters on neither; a `record`'s accessors are its value, not its internals. Entities and services keep their state private.
 - Prefer immutability: final fields and value objects.
 - Avoid primitive obsession. Introduce value types such as `EmailAddress`, `Money`, and `OrderId`.
 
@@ -61,6 +74,7 @@ Apply this skill whenever you produce or review code. System structure questions
 - Throw exceptions rather than returning error codes.
 - Don't return null. Return `Optional`, an empty collection, or a Null Object.
 - Fail fast and validate input at boundaries.
+- An unknown value in data from another system (an enum constant, kind or status this code does not know) is not invalid input. Map it to an explicit `UNKNOWN` that makes the item unusable, raise an alert, and keep processing the rest. Never crash on it and never default it silently.
 - Throw specific exception types with useful context.
 - Never swallow exceptions. Catch generic `Exception` only at a top-level boundary.
 - Keep try blocks small and separate error handling from the happy path.
@@ -90,7 +104,7 @@ Apply this skill whenever you produce or review code. System structure questions
 | Long parameter list | Introduce Parameter Object |
 | Feature envy | Move Method |
 | Data clumps, primitive obsession | Introduce Value Object |
-| Switch on type | Replace Conditional with Polymorphism |
+| Any `if`, `switch` or ternary | Replace Conditional with Polymorphism, or a map from value to handler |
 | Shotgun surgery | Move related logic together |
 | Divergent change | Split by reason to change |
 | Message chains | Hide Delegate |
@@ -99,7 +113,7 @@ Apply this skill whenever you produce or review code. System structure questions
 ## Tensions between principles
 - **DRY vs. decoupling**: across module or service boundaries, accept duplication rather than create shared coupling.
 - **Small functions vs. readability**: don't fragment logic into one-line wrappers that force constant jumping between functions.
-- **Abstraction vs. YAGNI**: introduce an abstraction at the second or third concrete case (rule of three), not the first.
+- **Abstraction vs. YAGNI**: introduce an abstraction at the second or third concrete case (rule of three), not the first. Choosing behavior is the exception: each case is its own implementation, map entry or rule object from the start (see **Choosing behavior**).
 - **Performance vs. clarity**: write for clarity first. Optimize measured hotspots and comment why.
 
 ## Java / Spring Boot notes
@@ -107,8 +121,9 @@ Apply this skill whenever you produce or review code. System structure questions
 - Keep controllers thin: map HTTP to DTOs and delegate to services.
 - Never expose JPA entities through the API. Map them to DTOs, and use `record`s for DTOs and value objects.
 - Put `@Transactional` at the service or use-case boundary, not on controllers.
-- Use `Optional` only as a return type, never for fields or parameters.
+- Use `Optional` as a return type or as a local validation chain (`Optional.ofNullable(x).filter(...).orElseThrow(...)`), never for fields or parameters.
 - Centralize exception-to-HTTP mapping in `@RestControllerAdvice`.
+- Map an unknown enum value in incoming JSON to an `UNKNOWN` constant (`@JsonEnumDefaultValue` plus `READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE`: `DeserializationFeature` in Jackson 2, `EnumFeature` in Jackson 3; in Spring Boot 4, `spring.jackson.datatype.enum.read-unknown-enum-values-using-default-value=true`), then fail closed on it.
 - Split god services by use case.
 
 ## Review output format
