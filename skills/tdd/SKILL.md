@@ -14,7 +14,10 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 
 ## The cycle
 1. **Red**: write one small failing test for the next behavior on the list.
-   - Run it and confirm it fails for the expected reason, not because of a compile error or a typo.
+   - When the test names a type, method, field or constant that does not exist yet, add a stub so it compiles: a signature with the default body a Java IDE generates (`return null;` for an object, `return 0;` or `return false;` for a primitive, an empty body for `void`). Replace a generated throw or `TODO()`. The stub is part of red; green replaces its body.
+   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(result).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on what a recording fake captured or on the state the call should change.
+   - A primitive stub already returns `0` or `false`, so a test that expects that value passes at once: take a test that expects another value first. A later test that expects the default may pass on its first run; show that it can fail ("Pinning code that already works", step 3).
+   - Run it and confirm it fails on its assertion for the expected reason: the runner reports a failure (`AssertionError`), not an error from a compile problem, a `NullPointerException` or a typo.
 2. **Green**: write the minimum code that passes.
    - Faking the result or hard-coding a value is fine when it keeps the step small.
    - Run the whole relevant suite.
@@ -24,7 +27,7 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 4. Repeat. Each cycle should take minutes. If a step gets large, back out and pick a smaller test.
 
 ## Choosing the next test
-- Start with the simplest valid case: an empty input or the simplest happy path.
+- Start with the simplest valid case: an empty input or the simplest happy path. When the result is a primitive and the empty case expects its default (`0`, `false`), start with the happy path (see **Red**).
 - Then add one dimension of variation at a time.
 - **Triangulate**: add a second example to force out the fake implementation.
 - Leave error paths, invalid input (null, malformed) and boundaries for after the core behavior works, but before you call the feature done.
