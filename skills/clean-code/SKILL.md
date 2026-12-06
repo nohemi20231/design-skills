@@ -29,17 +29,9 @@ Apply this skill whenever you produce or review code. System structure questions
 - Prefer returning new values to mutating arguments.
 
 ## Choosing behavior
-- No `if`, no `switch`, no ternary, and no `switch` over sealed types, guard clauses included.
-- Choose behavior with an interface and its implementations, a lookup map, a list of rule objects, or `filter` and `map` on a stream.
-- An enum that drives behavior carries it: a method on each constant, or an `EnumMap` from constant to handler.
-- Validation follows the same rule: `Optional` with `filter` and `orElseThrow`, or a list of validation rules, each throwing its own specific exception.
-
-```java
-Money amount = Optional.ofNullable(raw)
-        .filter(value -> value.signum() > 0)
-        .map(Money::new)
-        .orElseThrow(() -> new InvalidAmountException(raw));
-```
+- A method may have up to two `if`s or ternaries, such as guard clauses that reject bad input. No `else if` chains and no nested `if`s.
+- A third `if` in one method is a smell: move the cases into an interface with one implementation per case, a lookup map or a list of rule objects.
+- Never choose behavior by a type, kind or status with `if` or `switch`: each case is its own implementation of one interface.
 
 ## Classes and modules
 **SOLID**
@@ -104,7 +96,7 @@ Money amount = Optional.ofNullable(raw)
 | Long parameter list | Introduce Parameter Object |
 | Feature envy | Move Method |
 | Data clumps, primitive obsession | Introduce Value Object |
-| Any `if`, `switch` or ternary | Replace Conditional with Polymorphism, or a map from value to handler |
+| A third `if` in one method, or an `if` or `switch` on a type, kind or status | Replace Conditional with Polymorphism, or a map from value to handler |
 | Shotgun surgery | Move related logic together |
 | Divergent change | Split by reason to change |
 | Message chains | Hide Delegate |
@@ -113,7 +105,7 @@ Money amount = Optional.ofNullable(raw)
 ## Tensions between principles
 - **DRY vs. decoupling**: across module or service boundaries, accept duplication rather than create shared coupling.
 - **Small functions vs. readability**: don't fragment logic into one-line wrappers that force constant jumping between functions.
-- **Abstraction vs. YAGNI**: introduce an abstraction at the second or third concrete case (rule of three), not the first. Choosing behavior is the exception: each case is its own implementation, map entry or rule object from the start (see **Choosing behavior**).
+- **Abstraction vs. YAGNI**: introduce an abstraction at the second or third concrete case (rule of three), not the first. Choosing behavior by a type, kind or status is the exception: each case is its own implementation from the start (see **Choosing behavior**).
 - **Performance vs. clarity**: write for clarity first. Optimize measured hotspots and comment why.
 
 ## Java / Spring Boot notes
