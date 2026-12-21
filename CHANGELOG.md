@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.7.0 - Verify for interactions (2026-12-21)
+- `tdd`: an interaction that is the behavior is checked with Mockito `verify` on a mock of your own port, with the exact argument, a record or another value object; a call the test stubbed is never verified. The hand-written recording fake and its example are gone, and no class is written only to record calls. An in-memory fake is for a dependency whose state the code reads back, such as a repository. The injected `Clock` is unchanged.
+
 ## 1.6.0 - Up to two ifs per method (2026-12-05)
 - `clean-code`: "Choosing behavior" allows up to two `if`s or ternaries per method, such as guard clauses; no `else if` chains and no nested `if`s. A third `if` in one method is a smell, refactored to an interface with one implementation per case, a lookup map or a list of rule objects. Choosing behavior by a type, kind or status never uses `if` or `switch`: each case is its own implementation of one interface. The `Optional` validation example and the enum line are gone; `Optional` stays allowed as a local validation chain. Why: on the rules bench (Fable 5.2, 60 answers, 2026-12-03) the 1.4.0 rule removed every branch but produced 42% more production code, and every answer took the `Optional` route from the example rather than an interface.
 

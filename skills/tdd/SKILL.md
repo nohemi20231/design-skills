@@ -15,7 +15,7 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 ## The cycle
 1. **Red**: write one small failing test for the next behavior on the list.
    - When the test names a type, method, field or constant that does not exist yet, add a stub so it compiles: a signature with the default body a Java IDE generates (`return null;` for an object, `return 0;` or `return false;` for a primitive, an empty body for `void`). Replace a generated throw or `TODO()`. The stub is part of red; green replaces its body.
-   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(result).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on what a recording fake captured or on the state the call should change.
+   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(result).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on the state the call should change, or `verify` the call it should make on a port ("Test doubles"); a failed `verify` is an `AssertionError` too.
    - A primitive stub already returns `0` or `false`, so a test that expects that value passes at once: take a test that expects another value first. A later test that expects the default may pass on its first run; show that it can fail ("Pinning code that already works", step 3).
    - Run it and confirm it fails on its assertion for the expected reason: the runner reports a failure (`AssertionError`), not an error from a compile problem, a `NullPointerException` or a typo.
 2. **Green**: write the minimum code that passes.
@@ -51,20 +51,15 @@ Before refactoring or changing code that has no tests, pin its current behavior 
 - Double only at architectural boundaries (external services, messaging, the database), through your own port. Don't mock types you don't own.
   - Wrap third-party code in an adapter and test the adapter with integration tests.
 - Time comes from an injected `java.time.Clock`, which is already a port: no wrapper, a fixed or mutable one in tests, never a mock.
-- Verify an interaction only when it is the behavior, such as sending an event or an email, and verify it on a recording fake: assert what the fake captured. Never assert on a mock itself.
+- Verify an interaction only when it is the behavior, such as sending an event or an email: Mockito `verify` on a mock of your own port, with the exact argument, not `any()`. `verify` compares with `equals`, so the argument is a record or another value object. Never verify a call the test stubbed with `when`.
+- Don't write a class only to record calls; `verify` does that. An in-memory fake is for a dependency whose state the code reads back, such as a repository.
 
 ```java
-final class RecordingMailer implements Mailer {
-    private final List<Mail> sent = new ArrayList<>();
+OrderEvents events = mock(OrderEvents.class);
 
-    public void send(Mail mail) {
-        sent.add(mail);
-    }
+new OrderService(events).confirm("order-1");
 
-    List<Mail> sent() {
-        return List.copyOf(sent);
-    }
-}
+verify(events).publish(new OrderConfirmed("order-1"));
 ```
 
 ## Testing levels
@@ -78,7 +73,7 @@ final class RecordingMailer implements Mailer {
   3. Finish when the acceptance test passes.
 
 ## Java / Spring Boot notes
-- Use JUnit 5 and AssertJ. Use Mockito sparingly, only at boundaries, to stub answers; check interactions on a recording fake, not with `verify`.
+- Use JUnit 5 and AssertJ. Use Mockito sparingly, only at boundaries: to stub answers, and to `verify` an interaction that is the behavior.
 - Unit-test domain and service classes without Spring. Construct them directly.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.
