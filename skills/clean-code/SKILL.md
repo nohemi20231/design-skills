@@ -23,6 +23,7 @@ Apply this skill whenever you produce or review code. System structure questions
 ## Functions
 - A function does one thing at one level of abstraction. Read top-down (stepdown rule).
 - Keep functions small. If you need a comment or blank line to separate sections, extract a function.
+- No loop inside a loop. Give the inner step a name, or let the items come from one sequence (a stream, a query), and loop once.
 - Use three parameters or fewer. Group related ones into a parameter object. The same four constructor parameters in several classes (clock, id source, zone, alerts) are one record with the derived values on it (`now()`, `nextId()`), not four fields copied per class.
 - Don't use boolean flag arguments. Split into two well-named methods.
 - Avoid hidden side effects. Apply command-query separation: a function either changes state or returns a value.
@@ -117,6 +118,15 @@ Apply this skill whenever you produce or review code. System structure questions
 - Centralize exception-to-HTTP mapping in `@RestControllerAdvice`.
 - Map an unknown enum value in incoming JSON to an `UNKNOWN` constant (`@JsonEnumDefaultValue` plus `READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE`: `DeserializationFeature` in Jackson 2, `EnumFeature` in Jackson 3; in Spring Boot 4, `spring.jackson.datatype.enum.read-unknown-enum-values-using-default-value=true`), then fail closed on it.
 - Split god services by use case.
+
+## C# / .NET notes
+- A small value is a `readonly record struct`, a carrier of several values a `sealed record`, a class that only holds rules `static`.
+- The kinds of a result are one `abstract record` with a nested `sealed record` per kind, each with its own behavior. No marker values such as `-1` or `int.MaxValue`, and no `enum` with a `switch`.
+- Where a loop would sit inside a loop, use `Select`, `SelectMany` or `Where`, or a method that returns the items.
+- Keep `<Nullable>enable</Nullable>` and `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` on. Return `T?` only when "nothing" is a real answer, and never `null` for a collection.
+- A regular expression is a `[GeneratedRegex]` on a `partial` method, not a `new Regex(...)` in a field.
+- A type is `internal` unless another project calls it.
+- One type per file, a file-scoped namespace, and a primary constructor where it only stores its parameters.
 
 ## Review output format
 For each finding, give:

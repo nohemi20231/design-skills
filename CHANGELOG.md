@@ -2,6 +2,10 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.8.0 - C# notes (2026-12-21)
+- `clean-code`: no loop inside a loop: the inner step gets a name, or the items come from one sequence. New "C# / .NET notes": records for values, a nested record per kind of result in place of marker values, `Select` and `SelectMany` where a loop would nest, nullable and warnings as errors on, `[GeneratedRegex]`, `internal` by default.
+- `tdd`: new "C# / .NET notes": xUnit with a DisplayName sentence, a stub is `=> default;`, one `Assert.Equal` on the returned value, an interaction that is the behavior is checked with NSubstitute `Received` and the exact argument, time from an injected `TimeProvider`, seeds named through `[MemberData]`, pure files linked into the test project when the code builds only for Windows.
+
 ## 1.7.0 - Verify for interactions (2026-12-21)
 - `tdd`: an interaction that is the behavior is checked with Mockito `verify` on a mock of your own port, with the exact argument, a record or another value object; a call the test stubbed is never verified. The hand-written recording fake and its example are gone, and no class is written only to record calls. An in-memory fake is for a dependency whose state the code reads back, such as a repository. The injected `Clock` is unchanged.
 

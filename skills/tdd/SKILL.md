@@ -80,5 +80,22 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Reserve `@SpringBootTest` for a few wiring and acceptance tests.
 - Use Spring Cloud Contract or Pact for contract tests.
 
+## C# / .NET notes
+- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Subject_Outcome`.
+- A stub is a signature with `=> default;` (`=> false;` for a `bool`, an empty body for `void`); a new record or constant is declared and nothing more. A value type's default is `0`, `false` or an empty value, so take first a test that expects another value.
+- With warnings as errors an unread constructor parameter does not compile, so the stub reads it (`=> lines.Count < 0;`).
+- Assert on the returned value itself with one `Assert.Equal(expected, actual)`, so a `null` or a default fails on the assertion and not with a `NullReferenceException`.
+- An interaction that is the behavior is checked with NSubstitute `Received` on a substitute of your own port, with the exact argument, not `Arg.Any`. `Received` compares with `Equals`, so the argument is a record. Never check with `Received` a call the test set up with `Returns`.
+- Time comes from an injected `TimeProvider`: a fixed one in tests, never `DateTime.Now`. No sleeps and no unseeded `Random`; for many seeds use `[MemberData]`, so a failure names its seed.
+- Code that builds only for Windows: keep the rules in a project that targets plain `net`, and link the pure files into the test project (`<Compile Include="..." LinkBase="..." />`), so they run on any machine.
+
+```csharp
+var events = Substitute.For<IOrderEvents>();
+
+new OrderService(events).Confirm("order-1");
+
+events.Received().Publish(new OrderConfirmed("order-1"));
+```
+
 ## When reporting work
 Show the test list and mark which items are done. For each cycle, show the test, why it failed, and the change that made it pass.
