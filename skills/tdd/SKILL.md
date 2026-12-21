@@ -63,8 +63,9 @@ verify(events).publish(new OrderConfirmed("order-1"));
 ```
 
 ## Testing levels
-- **Unit tests** cover domain logic. These are the bulk of the suite.
-- **Integration tests** cover adapters: repositories, HTTP clients, and messaging.
+- **Unit tests** cover domain logic. These are the bulk of the suite. Every port the code under test reaches, directly or through a real collaborator, is a double: a mock, or an in-memory fake when the code reads its state back ("Test doubles"); time is a fixed clock. Every other class is real.
+- **Integration tests** cover adapters: repositories, HTTP clients, and messaging. Each runs the real adapter against a real database or broker that the test starts in a container, never against a double of it.
+  - A third-party HTTP API that cannot run in a container is replaced by a stub of its endpoints that replays responses copied from the real API. The live API stays out of the suite.
 - **Contract tests** cover service-to-service APIs (consumer-driven).
 - **End-to-end tests** cover a few critical user journeys only.
 - Outside-in (double loop) for features:
@@ -77,6 +78,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Unit-test domain and service classes without Spring. Construct them directly.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.
+- For a third-party HTTP API, stub its endpoints with WireMock and point the real adapter's base URL at it. Use `MockRestServiceServer` only when the adapter is built on `RestClient` or `RestTemplate`.
 - Reserve `@SpringBootTest` for a few wiring and acceptance tests.
 - Use Spring Cloud Contract or Pact for contract tests.
 
@@ -87,6 +89,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Assert on the returned value itself with one `Assert.Equal(expected, actual)`, so a `null` or a default fails on the assertion and not with a `NullReferenceException`.
 - An interaction that is the behavior is checked with NSubstitute `Received` on a substitute of your own port, with the exact argument, not `Arg.Any`. `Received` compares with `Equals`, so the argument is a record. Never check with `Received` a call the test set up with `Returns`.
 - Time comes from an injected `TimeProvider`: a fixed one in tests, never `DateTime.Now`. No sleeps and no unseeded `Random`; for many seeds use `[MemberData]`, so a failure names its seed.
+- Integration tests start the real database with Testcontainers for .NET, not the EF Core in-memory provider; a third-party HTTP API is stubbed with WireMock.Net.
 - Code that builds only for Windows: keep the rules in a project that targets plain `net`, and link the pure files into the test project (`<Compile Include="..." LinkBase="..." />`), so they run on any machine.
 
 ```csharp

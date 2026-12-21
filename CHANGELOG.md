@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.9.0 - Doubles per test level (2026-12-21)
+- `tdd`: "Testing levels" says which double goes with which level. In a unit test every port the code under test reaches is a mock, or an in-memory fake when the code reads its state back, time is a fixed clock, and every other class is real. An integration test runs the real adapter against a real database or broker that the test starts in a container, never against a double of it. A third-party HTTP API that cannot run in a container is replaced by a stub of its endpoints that replays responses copied from the real API, and the live API stays out of the suite: WireMock in the Java notes, `MockRestServiceServer` only for an adapter built on `RestClient` or `RestTemplate`; Testcontainers for .NET and WireMock.Net in the C# notes.
+
 ## 1.8.0 - C# notes (2026-12-21)
 - `clean-code`: no loop inside a loop: the inner step gets a name, or the items come from one sequence. New "C# / .NET notes": records for values, a nested record per kind of result in place of marker values, `Select` and `SelectMany` where a loop would nest, nullable and warnings as errors on, `[GeneratedRegex]`, `internal` by default.
 - `tdd`: new "C# / .NET notes": xUnit with a DisplayName sentence, a stub is `=> default;`, one `Assert.Equal` on the returned value, an interaction that is the behavior is checked with NSubstitute `Received` and the exact argument, time from an injected `TimeProvider`, seeds named through `[MemberData]`, pure files linked into the test project when the code builds only for Windows.
