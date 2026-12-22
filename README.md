@@ -50,6 +50,15 @@ claude plugin install design-skills@design-skills
 
 Claude Code reads the marketplace from `.claude-plugin/marketplace.json`. It lists the same plugin as `.github/plugin/marketplace.json`, with this repo itself as the source (`"./"`); change the version in both together. Installed this way the skills carry the plugin's name, as in `/design-skills:software-design`. Use the plugin or the copied folders, not both, or each skill is offered twice.
 
+### Claude account (claude.ai)
+
+Add the repo to a Claude account once and the account carries the plugin. On [claude.ai/customize/plugins](https://claude.ai/customize/plugins), with `OWNER` replaced as above:
+
+1. Select **Add**, then **Add marketplace**, and enter `OWNER/design-skills`.
+2. Under your marketplace, select **Add** on `design-skills`.
+
+The Claude desktop app signed in to that account then downloads the plugin by itself; nothing is uploaded. Adding the marketplace alone does not add the plugin. The same rule holds here: the account plugin or the copied folders, not both.
+
 ### GitHub Copilot
 
 The same files work unchanged. Each skill is a folder with a `SKILL.md` whose frontmatter has only `name` and `description`, which is the shared Agent Skills format Copilot reads.
