@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.10.0 - Expected values for every test (2026-12-22)
+- `tdd`: the expected-value rule covers every test, not only tests that pin old code. "Good tests" says it once: each expected value is worked out before the code runs, as a literal or arithmetic on the test's own inputs, and is never copied or read from the result, from the object under test or from a record the code wrote. "Pinning code that already works" points at that line and keeps what is special to pinning. Why: a new test took its expected value from the record the code under test had just written, so it compared the code's answer with itself and could not fail on that field.
+
 ## 1.9.0 - Doubles per test level (2026-12-21)
 - `tdd`: "Testing levels" says which double goes with which level. In a unit test every port the code under test reaches is a mock, or an in-memory fake when the code reads its state back, time is a fixed clock, and every other class is real. An integration test runs the real adapter against a real database or broker that the test starts in a container, never against a double of it. A third-party HTTP API that cannot run in a container is replaced by a stub of its endpoints that replays responses copied from the real API, and the live API stays out of the suite: WireMock in the Java notes, `MockRestServiceServer` only for an adapter built on `RestClient` or `RestTemplate`; Testcontainers for .NET and WireMock.Net in the C# notes.
 
