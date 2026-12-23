@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.10.1 - tdd says where a larger feature starts (2026-12-23)
+- `tdd`: the description names a bug fix or a small isolated change. A feature that touches several files, modules or services starts with `research-approve-build-verify`, which builds with `tdd`, or with `tdd` itself where `research-approve-build-verify` is not installed. Before, both descriptions answered to the word "feature". The README row says the same, and says that `research-approve-build-verify` ships in the `skills` repo. No rule in the skill changed.
+
 ## 1.10.0 - Expected values for every test (2026-12-22)
 - `tdd`: the expected-value rule covers every test, not only tests that pin old code. "Good tests" says it once: each expected value is worked out before the code runs, as a literal or arithmetic on the test's own inputs, and is never copied or read from the result, from the object under test or from a record the code wrote. "Pinning code that already works" points at that line and keeps what is special to pinning. Why: a new test took its expected value from the record the code under test had just written, so it compared the code's answer with itself and could not fail on that field.
 
