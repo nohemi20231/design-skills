@@ -36,13 +36,14 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 - Test observable behavior through the public API, never private methods or internals.
 - Each test checks one behavior and is named for it (`shouldRejectOrder_whenStockIsInsufficient`).
 - Structure each test as Arrange-Act-Assert. Keep tests independent and deterministic.
+- Work out each expected value before the code runs: a literal, or arithmetic on the test's own inputs. Never copy or read it from the result, from the object under test or from a record the code wrote: such a test compares the code's answer with itself and cannot fail.
 - Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` mutable clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
 
 ## Pinning code that already works
 Before refactoring or changing code that has no tests, pin its current behavior with characterization tests:
-1. Pick representative inputs, including the odd ones, and write each expected answer as a literal, worked out by hand or with a domain expert, before running the code.
-2. Run the code. A mismatch is a bug to note or an expectation to recheck, never a value copied from the output.
+1. Pick representative inputs, including the odd ones. Work out each expected answer by hand or with a domain expert, as "Good tests" says for every test.
+2. Run the code. A mismatch is a bug to note or an expectation to recheck.
 3. Once the expectations hold, these tests pass on their first run, and that is expected. Prove each can fail: change the production code on purpose (a constant, a mapping, a boundary), watch a test go red, then undo the change.
 4. Refactor with the suite green. New behavior goes back to red-green-refactor.
 
