@@ -33,6 +33,7 @@ Apply this skill whenever you produce or review code. System structure questions
 - A method may have up to two `if`s or ternaries, such as guard clauses that reject bad input. No `else if` chains and no nested `if`s.
 - A third `if` in one method is a smell: move the cases into an interface with one implementation per case, a lookup map or a list of rule objects.
 - Never choose behavior by a type, kind or status with `if` or `switch`: each case is its own implementation of one interface.
+- Ask the question in positive words and put the positive branch first: `hasText(name) ? name : fallback`, not `name.isEmpty() ? fallback : name`. Guard clauses that reject input stay `if (invalid) return ...`.
 
 ## Classes and modules
 **SOLID**

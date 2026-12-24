@@ -7,6 +7,8 @@ Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plu
 - `clean-code`: no one-letter locals or fields.
 - `clean-code`: owns the copy rule. Two copies may stay, and the shared step is extracted before the third. It said "at the second or third case" before. `refactor-proposal` points to it.
 - `tdd`: owns how a test is named and laid out. A test is named `situation_outcome`, where it was `shouldRejectOrder_whenStockIsInsufficient`; `clean-code` no longer repeats the name. Every test that is added or changed has the lines `// given`, `// when` and `// then`, and both examples show them. The C# note says `Situation_Outcome`, where it was `Subject_Outcome`.
+- `clean-code`: conditions are asked in positive words, with the positive branch first.
+- `tdd`: the Java notes say how `@DisplayName`, `@Nested`, `expected` and `actual` are used, and a report lists tests by display name.
 - `refactor-proposal`: new tests are expected for an extracted class, no longer for an extracted method, because `tdd` never tests a private method.
 - Why: the owner's review corrections had stayed in one app's own rules, so the other apps still followed the old ones. Existing code and tests change only when they are touched.
 

@@ -15,7 +15,7 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 ## The cycle
 1. **Red**: write one small failing test for the next behavior on the list.
    - When the test names a type, method, field or constant that does not exist yet, add a stub so it compiles: a signature with the default body a Java IDE generates (`return null;` for an object, `return 0;` or `return false;` for a primitive, an empty body for `void`). Replace a generated throw or `TODO()`. The stub is part of red; green replaces its body.
-   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(result).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on the state the call should change, or `verify` the call it should make on a port ("Test doubles"); a failed `verify` is an `AssertionError` too.
+   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(actual).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on the state the call should change, or `verify` the call it should make on a port ("Test doubles"); a failed `verify` is an `AssertionError` too.
    - A primitive stub already returns `0` or `false`, so a test that expects that value passes at once: take a test that expects another value first. A later test that expects the default may pass on its first run; show that it can fail ("Pinning code that already works", step 3).
    - Run it and confirm it fails on its assertion for the expected reason: the runner reports a failure (`AssertionError`), not an error from a compile problem, a `NullPointerException` or a typo.
 2. **Green**: write the minimum code that passes.
@@ -81,6 +81,9 @@ verify(events).publish(new OrderConfirmed("order-1"));
 
 ## Java / Spring Boot notes
 - Use JUnit 5 and AssertJ. Use Mockito sparingly, only at boundaries: to stub answers, and to `verify` an interaction that is the behavior.
+- `@DisplayName` on the test class names the unit under test. A class that tests several methods or behaviors groups them in `@Nested` classes, each with its own `@DisplayName`.
+- Every test has a `@DisplayName` with one plain sentence that says what it proves; `@ParameterizedTest(name = "...")` says it per case.
+- The expected value sits in a local named `expected` and the result in `actual`, or in a name for what it holds: `assertThat(actual).isEqualTo(expected)`.
 - Unit-test domain and service classes without Spring. Construct them directly.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.
@@ -110,4 +113,4 @@ events.Received().Publish(new OrderConfirmed("order-1"));
 ```
 
 ## When reporting work
-Show the test list and mark which items are done. For each cycle, show the test, why it failed, and the change that made it pass.
+Show the test list and mark which items are done. List each new or changed test by its display name, when it has one. For each cycle, show the test, why it failed, and the change that made it pass.
