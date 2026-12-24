@@ -3,7 +3,7 @@
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
 ## 1.12.0 - One home per rule (2026-12-24)
-- `clean-code`: no comments in code that is added or changed; the name says it. The only comment lines are `// given`, `// when` and `// then` in a test. This replaces "comments explain why" and the owner of a TODO. The reason for an optimization goes in the commit message.
+- `clean-code`: no comments in code that is added or changed; the name says it. A comment already in a method or class that is edited is questioned: a better name replaces it, and it stays only when no name can say it. The only comment lines to write are `// given`, `// when` and `// then` in a test. This replaces "comments explain why" and the owner of a TODO. The reason for an optimization goes in the commit message.
 - `clean-code`: no one-letter locals or fields.
 - `clean-code`: owns the copy rule. Two copies may stay, and the shared step is extracted before the third. It said "at the second or third case" before. `refactor-proposal` points to it.
 - `tdd`: owns how a test is named and laid out. A test is named `situation_outcome`, where it was `shouldRejectOrder_whenStockIsInsufficient`; `clean-code` no longer repeats the name. Every test that is added or changed has the lines `// given`, `// when` and `// then`, and both examples show them. The C# note says `Situation_Outcome`, where it was `Subject_Outcome`.

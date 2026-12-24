@@ -61,7 +61,8 @@ Apply this skill whenever you produce or review code. System structure questions
 
 ## Comments
 - No comments in code you add or change: no doc comments (Javadoc, XML), block comments or line comments. A comment usually means the naming is wrong, so put what it would say into the name of the class, method, constant or test.
-- The only comment lines are `// given`, `// when` and `// then` in a test (`tdd`, "Good tests").
+- A comment that is already in a method or class you edit: ask why it exists. When a better name for the method, the class or a variable can say it, rename and delete the comment. When no name can say it, leave it.
+- The only comment lines you write are `// given`, `// when` and `// then` in a test (`tdd`, "Good tests").
 - Delete commented-out code. Unfinished work goes in a ticket, not in a TODO.
 
 ## Error handling
