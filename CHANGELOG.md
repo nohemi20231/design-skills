@@ -6,7 +6,7 @@ Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plu
 - `tdd`: a test has no `// given`, `// when` and `// then` lines. One blank line separates the three parts. `clean-code` no longer makes an exception to "no comments" for them.
 - `tdd`: a unit test creates the subject under test through its constructor, in the shared setup or in the Arrange part, and the Act part is only the call; a test of the constructor itself has the constructor call there. Both examples created it in the call line before; they are now whole test classes.
 - `tdd`: the Java notes allow `@Mock` and rule out `@InjectMocks`, which passes `null` for a constructor parameter that has no mock. The C# notes say that the shared setup is the test class's constructor.
-- Why: the owner's review of 1.12.0. The setup, the call and the check show the three parts without labels. Existing tests change only when they are touched.
+- Why: the owner's review of 1.12.0. The setup, the call and the check show the three parts without labels. A change in a test class brings all its tests to the new layout, in a commit of its own; test classes that are not changed stay as they are.
 
 ## 1.12.0 - One home per rule (2026-12-24)
 - `clean-code`: no comments in code that is added or changed; the name says it. A comment already in a method or class that is edited is questioned: a better name replaces it, and it stays only when no name can say it. The only comment lines to write are `// given`, `// when` and `// then` in a test. This replaces "comments explain why" and the owner of a TODO. The reason for an optimization goes in the commit message.
