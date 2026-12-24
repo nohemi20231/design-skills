@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.13.1 - Two descriptions in quotes (2026-12-24)
+- `clean-code` and `software-architecture`: the `description` line is in double quotes. It holds a colon followed by a space, which is not valid YAML without quotes, so the Copilot CLI did not load either skill. The words are the same, and no rule changed.
+
 ## 1.13.0 - Test layout without comments (2026-12-24)
 - `tdd`: a test has no `// given`, `// when` and `// then` lines. One blank line separates the three parts. `clean-code` no longer makes an exception to "no comments" for them.
 - `tdd`: a unit test creates the subject under test through its constructor, in the shared setup or in the Arrange part, and the Act part is only the call; a test of the constructor itself has the constructor call there. Both examples created it in the call line before; they are now whole test classes.
