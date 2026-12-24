@@ -41,6 +41,8 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
 
 ## Pinning code that already works
+First find the tests that call the code you are about to change, or run coverage on that file. Pin only the behavior your change could affect.
+
 Before refactoring or changing code that has no tests, pin its current behavior with characterization tests:
 1. Pick representative inputs, including the odd ones. Work out each expected answer by hand or with a domain expert, as "Good tests" says for every test.
 2. Run the code. A mismatch is a bug to note or an expectation to recheck.
