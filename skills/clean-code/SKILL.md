@@ -18,11 +18,11 @@ Apply this skill whenever you produce or review code. System structure questions
 - Avoid abbreviations, type encodings, and noise words (`Manager`, `Data`, `Info`, `Helper`) unless they are real domain terms.
 - Classes are nouns, methods are verbs, and booleans read as predicates (`isActive`, `hasExpired`).
 - Use one word per concept across the codebase. Pick one of `get`, `fetch`, or `retrieve`.
-- Name length grows with scope. Short names are fine for tiny scopes, and wide scopes need descriptive names.
+- Name length grows with scope. Short names are fine for tiny scopes, and wide scopes need descriptive names. In code you add or change, no one-letter locals or fields: name what each one holds.
 
 ## Functions
 - A function does one thing at one level of abstraction. Read top-down (stepdown rule).
-- Keep functions small. If you need a comment or blank line to separate sections, extract a function.
+- Keep functions small. If blank lines separate it into sections, extract a function (the given, when and then parts of a test are fine).
 - No loop inside a loop. Give the inner step a name, or let the items come from one sequence (a stream, a query), and loop once.
 - Use three parameters or fewer. Group related ones into a parameter object. The same four constructor parameters in several classes (clock, id source, zone, alerts) are one record with the derived values on it (`now()`, `nextId()`), not four fields copied per class.
 - Don't use boolean flag arguments. Split into two well-named methods.
@@ -51,7 +51,7 @@ Apply this skill whenever you produce or review code. System structure questions
 - Avoid primitive obsession. Introduce value types such as `EmailAddress`, `Money`, and `OrderId`.
 
 ## General principles
-- **DRY** applies to knowledge, not text. Two similar code blocks that change for different reasons are not duplication.
+- **DRY** applies to knowledge, not text. Two similar code blocks that change for different reasons are not duplication. Inside a module, a second copy may stay; extract the shared step before you would write a third (rule of three).
 - **KISS**: use the simplest design that works.
 - **YAGNI**: don't build for requirements you don't have yet.
 - **Least astonishment**: code does what its name and signature suggest.
@@ -59,9 +59,9 @@ Apply this skill whenever you produce or review code. System structure questions
 - No magic numbers or strings. Use named constants or enums.
 
 ## Comments
-- Code explains *how*. Comments explain *why*: constraints, non-obvious decisions, warnings, and public API contracts.
-- Delete commented-out code, redundant comments, and change-log comments.
-- Every TODO needs an owner or a ticket.
+- No comments in code you add or change: no doc comments (Javadoc, XML), block comments or line comments. A comment usually means the naming is wrong, so put what it would say into the name of the class, method, constant or test.
+- The only comment lines are `// given`, `// when` and `// then` in a test (`tdd`, "Good tests").
+- Delete commented-out code. Unfinished work goes in a ticket, not in a TODO.
 
 ## Error handling
 - Throw exceptions rather than returning error codes.
@@ -75,7 +75,7 @@ Apply this skill whenever you produce or review code. System structure questions
 
 ## Tests
 - Follow FIRST: fast, independent, repeatable, self-validating, and timely.
-- Each test covers one behavior, uses Arrange-Act-Assert, and has a descriptive name (`shouldRejectOrder_whenStockIsInsufficient`).
+- How a test is named and laid out is in `tdd`, "Good tests".
 - Test behavior through the public API, not implementation details.
 - Hold test code to production standards.
 - Design for testability: inject dependencies and avoid static or global state.
@@ -106,15 +106,15 @@ Apply this skill whenever you produce or review code. System structure questions
 ## Tensions between principles
 - **DRY vs. decoupling**: across module or service boundaries, accept duplication rather than create shared coupling.
 - **Small functions vs. readability**: don't fragment logic into one-line wrappers that force constant jumping between functions.
-- **Abstraction vs. YAGNI**: introduce an abstraction at the second or third concrete case (rule of three), not the first. Choosing behavior by a type, kind or status is the exception: each case is its own implementation from the start (see **Choosing behavior**).
-- **Performance vs. clarity**: write for clarity first. Optimize measured hotspots and comment why.
+- **Abstraction vs. YAGNI**: don't introduce an abstraction for one concrete case. **DRY** says when a copied step is extracted, and the interface rubric in `software-design` says when an interface is. Choosing behavior by a type, kind or status is the exception: each case is its own implementation from the start (see **Choosing behavior**).
+- **Performance vs. clarity**: write for clarity first. Optimize measured hotspots, and say why in the commit message.
 
 ## Java / Spring Boot notes
 - Use constructor injection with `final` fields. Don't use field `@Autowired`.
 - Keep controllers thin: map HTTP to DTOs and delegate to services.
 - Never expose JPA entities through the API. Map them to DTOs, and use `record`s for DTOs and value objects.
 - Put `@Transactional` at the service or use-case boundary, not on controllers.
-- Use `Optional` as a return type or as a local validation chain (`Optional.ofNullable(x).filter(...).orElseThrow(...)`), never for fields or parameters.
+- Use `Optional` as a return type or as a local validation chain (`Optional.ofNullable(quantity).filter(...).orElseThrow(...)`), never for fields or parameters.
 - Centralize exception-to-HTTP mapping in `@RestControllerAdvice`.
 - Map an unknown enum value in incoming JSON to an `UNKNOWN` constant (`@JsonEnumDefaultValue` plus `READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE`: `DeserializationFeature` in Jackson 2, `EnumFeature` in Jackson 3; in Spring Boot 4, `spring.jackson.datatype.enum.read-unknown-enum-values-using-default-value=true`), then fail closed on it.
 - Split god services by use case.

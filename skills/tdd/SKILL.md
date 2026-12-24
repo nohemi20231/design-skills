@@ -34,8 +34,8 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 
 ## Good tests
 - Test observable behavior through the public API, never private methods or internals.
-- Each test checks one behavior and is named for it (`shouldRejectOrder_whenStockIsInsufficient`).
-- Structure each test as Arrange-Act-Assert. Keep tests independent and deterministic.
+- Each test checks one behavior and is named `situation_outcome` (`stockIsInsufficient_orderIsRejected`).
+- Structure each test as Arrange-Act-Assert, with the lines `// given`, `// when` and `// then` above the three parts. Name and layout apply to tests you add or change; leave the others as they are. Keep tests independent and deterministic.
 - Work out each expected value before the code runs: a literal, or arithmetic on the test's own inputs. Never copy or read it from the result, from the object under test or from a record the code wrote: such a test compares the code's answer with itself and cannot fail.
 - Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` mutable clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
@@ -58,10 +58,13 @@ Before refactoring or changing code that has no tests, pin its current behavior 
 - Don't write a class only to record calls; `verify` does that. An in-memory fake is for a dependency whose state the code reads back, such as a repository.
 
 ```java
+// given
 OrderEvents events = mock(OrderEvents.class);
 
+// when
 new OrderService(events).confirm("order-1");
 
+// then
 verify(events).publish(new OrderConfirmed("order-1"));
 ```
 
@@ -86,7 +89,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Use Spring Cloud Contract or Pact for contract tests.
 
 ## C# / .NET notes
-- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Subject_Outcome`.
+- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Situation_Outcome`.
 - A stub is a signature with `=> default;` (`=> false;` for a `bool`, an empty body for `void`); a new record or constant is declared and nothing more. A value type's default is `0`, `false` or an empty value, so take first a test that expects another value.
 - With warnings as errors an unread constructor parameter does not compile, so the stub reads it (`=> lines.Count < 0;`).
 - Assert on the returned value itself with one `Assert.Equal(expected, actual)`, so a `null` or a default fails on the assertion and not with a `NullReferenceException`.
@@ -96,10 +99,13 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Code that builds only for Windows: keep the rules in a project that targets plain `net`, and link the pure files into the test project (`<Compile Include="..." LinkBase="..." />`), so they run on any machine.
 
 ```csharp
+// given
 var events = Substitute.For<IOrderEvents>();
 
+// when
 new OrderService(events).Confirm("order-1");
 
+// then
 events.Received().Publish(new OrderConfirmed("order-1"));
 ```
 

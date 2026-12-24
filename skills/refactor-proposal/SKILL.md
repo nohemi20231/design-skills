@@ -22,7 +22,7 @@ A refactor comes first when bolting the ask on would mean any of these:
 - making the same edit in several places that have to stay in step
 - giving a second meaning to an existing null, default, or sentinel
 
-Weigh that against how often the ask recurs. If this is the first ask of its kind and bolting on costs one small copy, bolting on can still be right, because one copy costs less than an abstraction guessed from a single case. Name the duplication you are leaving behind and refactor when the next ask of the same kind arrives. This covers a copy only; a new case never goes in as a branch or a flag (`clean-code`, Choosing behavior). The `software-design` skill covers this as just-in-time design.
+Weigh that against how often the ask recurs. If this is the first ask of its kind and bolting on costs one small copy, bolting on can still be right, because one copy costs less than an abstraction guessed from a single case. Name the duplication you are leaving behind and refactor when the next ask of the same kind would add a third copy (`clean-code`, General principles). This covers a copy only; a new case never goes in as a branch or a flag (`clean-code`, Choosing behavior). The `software-design` skill covers this as just-in-time design.
 
 ## Write the proposal first
 
@@ -89,7 +89,7 @@ Put the error handling in a single place, so that when an exception is thrown yo
 The test diff tells you what the refactor really did, often more honestly than the description. It can only tell you about code that tests exercise, so check that first: find the tests that call the changed code, or run coverage on the changed files. Then read the diff:
 
 - **Many existing tests had to change** and the behavior did not: this probably means the tests reach past a boundary into concrete classes they should not see. Tests that go through the module's public API, or through an interface at a real boundary, survive an internal reshuffle. Treat it as a signal to move the tests to that API, or to introduce the interface at the boundary (the interface rubric in `software-design`), not to rewrite the tests.
-- **Many new tests had to be added**: this is probably a sign of extracting code out into its own new method or class. That is usually good. Check that the new tests cover the extracted unit and that the old tests still cover the caller.
+- **Many new tests had to be added**: this is probably a sign of extracting code out into its own new class. That is usually good. Check that the new tests cover the extracted unit and that the old tests still cover the caller.
 - **Tests did not change at all**: if tests cover the changed code, the behavior is pinned, and this is the refactor you want. If nothing covers it, nothing is pinned, and an untouched suite only means no test was looking. Ask for the validation table from "Automate the validation" to land first.
 - **Tests were deleted**: ask why, every time.
 
