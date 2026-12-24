@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.11.0 - Where pinning starts and stops (2026-12-23)
+- `tdd`: "Pinning code that already works" says how to check for existing tests (find the tests that call the code about to change, or run coverage on that file) and where to stop (pin only the behavior the change could affect). The four steps are unchanged.
+
 ## 1.10.1 - tdd says where a larger feature starts (2026-12-23)
 - `tdd`: the description names a bug fix or a small isolated change. A feature that touches several files, modules or services starts with `research-approve-build-verify`, which builds with `tdd`, or with `tdd` itself where `research-approve-build-verify` is not installed. Before, both descriptions answered to the word "feature". The README row says the same, and says that `research-approve-build-verify` ships in the `skills` repo. No rule in the skill changed.
 
