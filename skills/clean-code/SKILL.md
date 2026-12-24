@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Use when writing, refactoring, or reviewing code at the function, class, and module level: naming, function design, SOLID, error handling, tests, and code smells.
+description: "Use when writing, refactoring, or reviewing code at the function, class, and module level: naming, function design, SOLID, error handling, tests, and code smells."
 ---
 
 # Clean Code

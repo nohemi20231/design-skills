@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: Use when designing or reviewing system structure: layering, module and service boundaries, microservices, data ownership, integration patterns, and architecture decisions (ADRs).
+description: "Use when designing or reviewing system structure: layering, module and service boundaries, microservices, data ownership, integration patterns, and architecture decisions (ADRs)."
 ---
 
 # Software Architecture
