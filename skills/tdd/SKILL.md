@@ -113,4 +113,4 @@ events.Received().Publish(new OrderConfirmed("order-1"));
 ```
 
 ## When reporting work
-Show the test list and mark which items are done. List each new or changed test by its display name, when it has one. For each cycle, show the test, why it failed, and the change that made it pass.
+Show the test list and mark which items are done. In the pull request description and the final summary, list each new or changed test by its display name, when it has one. For each cycle, show the test, why it failed, and the change that made it pass.
