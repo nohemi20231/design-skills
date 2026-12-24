@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Use when fixing a bug or building a small isolated change test-first. A feature that touches several files, modules or services starts with research-approve-build-verify, which builds with this skill, or here when that skill is not installed. Covers red-green-refactor cycles, choosing the next test, test doubles and testing levels.
+description: Use whenever you write or change code, test-first. Covers red-green-refactor cycles, choosing the next test, test doubles and testing levels.
 ---
 
 # Test-Driven Development

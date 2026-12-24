@@ -2,6 +2,9 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.11.1 - tdd is for all code (2026-12-23)
+- `tdd`: the description says to use it whenever code is written or changed, and no longer sends larger features to another skill. This takes back the boundary from 1.10.1. Why: of 26 graded pull requests that used `research-approve-build-verify` and recorded their skills, 16 never opened `tdd`. The README row says the same. No rule in the skill changed.
+
 ## 1.11.0 - Where pinning starts and stops (2026-12-23)
 - `tdd`: "Pinning code that already works" says how to check for existing tests (find the tests that call the code about to change, or run coverage on that file) and where to stop (pin only the behavior the change could affect). The four steps are unchanged.
 
