@@ -22,7 +22,7 @@ Apply this skill whenever you produce or review code. System structure questions
 
 ## Functions
 - A function does one thing at one level of abstraction. Read top-down (stepdown rule).
-- Keep functions small. If blank lines separate it into sections, extract a function (the given, when and then parts of a test are fine).
+- Keep functions small. If blank lines separate it into sections, extract a function (the blank lines between the three parts of a test are fine).
 - No loop inside a loop. Give the inner step a name, or let the items come from one sequence (a stream, a query), and loop once.
 - Use three parameters or fewer. Group related ones into a parameter object. The same four constructor parameters in several classes (clock, id source, zone, alerts) are one record with the derived values on it (`now()`, `nextId()`), not four fields copied per class.
 - Don't use boolean flag arguments. Split into two well-named methods.
@@ -62,7 +62,7 @@ Apply this skill whenever you produce or review code. System structure questions
 ## Comments
 - No comments in code you add or change: no doc comments (Javadoc, XML), block comments or line comments. A comment usually means the naming is wrong, so put what it would say into the name of the class, method, constant or test.
 - A comment that is already in a method or class you edit: ask why it exists. When a better name for the method, the class or a variable can say it, rename and delete the comment. When no name can say it, leave it.
-- The only comment lines you write are `// given`, `// when` and `// then` in a test (`tdd`, "Good tests").
+- This holds for tests too: no `// given`, `// when` or `// then` (`tdd`, "Good tests").
 - Delete commented-out code. Unfinished work goes in a ticket, not in a TODO.
 
 ## Error handling

@@ -35,7 +35,9 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 ## Good tests
 - Test observable behavior through the public API, never private methods or internals.
 - Each test checks one behavior and is named `situation_outcome` (`stockIsInsufficient_orderIsRejected`).
-- Structure each test as Arrange-Act-Assert, with the lines `// given`, `// when` and `// then` above the three parts. Name and layout apply to tests you add or change; leave the others as they are. Keep tests independent and deterministic.
+- Structure each test as Arrange-Act-Assert, with one blank line between the parts, none inside a part, and no comment lines such as `// given`. A part that is empty, or that sits in the shared setup, is left out.
+- In a unit test, create the subject under test (the object whose behavior the test checks) through its constructor, with its doubles passed in. Do it in the shared setup, or in the Arrange part when only that test needs it built that way. The Act part is only the call. When the constructor is the behavior (`new EmailAddress("bad")` is refused), the constructor call is the Act part.
+- Name and layout apply to tests you add or change; leave the others as they are. Keep tests independent and deterministic.
 - Work out each expected value before the code runs: a literal, or arithmetic on the test's own inputs. Never copy or read it from the result, from the object under test or from a record the code wrote: such a test compares the code's answer with itself and cannot fail.
 - Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` mutable clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
@@ -58,14 +60,26 @@ Before refactoring or changing code that has no tests, pin its current behavior 
 - Don't write a class only to record calls; `verify` does that. An in-memory fake is for a dependency whose state the code reads back, such as a repository.
 
 ```java
-// given
-OrderEvents events = mock(OrderEvents.class);
+@DisplayName("OrderService")
+@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
 
-// when
-new OrderService(events).confirm("order-1");
+  @Mock OrderEvents events;
+  OrderService service;
 
-// then
-verify(events).publish(new OrderConfirmed("order-1"));
+  @BeforeEach
+  void setUp() {
+    service = new OrderService(events);
+  }
+
+  @Test
+  @DisplayName("confirming an order publishes that it was confirmed")
+  void orderIsConfirmed_eventIsPublished() {
+    service.confirm("order-1");
+
+    verify(events).publish(new OrderConfirmed("order-1"));
+  }
+}
 ```
 
 ## Testing levels
@@ -84,7 +98,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - `@DisplayName` on the test class names the unit under test. A class that tests several methods or behaviors groups them in `@Nested` classes, each with its own `@DisplayName`.
 - Every test has a `@DisplayName` with one plain sentence that says what it proves; `@ParameterizedTest(name = "...")` says it per case.
 - The expected value sits in a local named `expected` and the result in `actual`, or in a name for what it holds: `assertThat(actual).isEqualTo(expected)`.
-- Unit-test domain and service classes without Spring. Construct them directly.
+- Unit-test domain and service classes without Spring. Construct them directly, in `@BeforeEach` when the tests share the setup. `@Mock` may create the doubles, but don't use `@InjectMocks`: it passes `null` for a constructor parameter that has no mock, where `new` does not compile.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.
 - For a third-party HTTP API, stub its endpoints with WireMock and point the real adapter's base URL at it. Use `MockRestServiceServer` only when the adapter is built on `RestClient` or `RestTemplate`.
@@ -92,7 +106,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Use Spring Cloud Contract or Pact for contract tests.
 
 ## C# / .NET notes
-- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Situation_Outcome`.
+- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Situation_Outcome`. The shared setup is the test class's constructor.
 - A stub is a signature with `=> default;` (`=> false;` for a `bool`, an empty body for `void`); a new record or constant is declared and nothing more. A value type's default is `0`, `false` or an empty value, so take first a test that expects another value.
 - With warnings as errors an unread constructor parameter does not compile, so the stub reads it (`=> lines.Count < 0;`).
 - Assert on the returned value itself with one `Assert.Equal(expected, actual)`, so a `null` or a default fails on the assertion and not with a `NullReferenceException`.
@@ -102,14 +116,24 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Code that builds only for Windows: keep the rules in a project that targets plain `net`, and link the pure files into the test project (`<Compile Include="..." LinkBase="..." />`), so they run on any machine.
 
 ```csharp
-// given
-var events = Substitute.For<IOrderEvents>();
+public class OrderServiceTests
+{
+    private readonly IOrderEvents events = Substitute.For<IOrderEvents>();
+    private readonly OrderService service;
 
-// when
-new OrderService(events).Confirm("order-1");
+    public OrderServiceTests()
+    {
+        service = new OrderService(events);
+    }
 
-// then
-events.Received().Publish(new OrderConfirmed("order-1"));
+    [Fact(DisplayName = "confirming an order publishes that it was confirmed")]
+    public void OrderIsConfirmed_EventIsPublished()
+    {
+        service.Confirm("order-1");
+
+        events.Received().Publish(new OrderConfirmed("order-1"));
+    }
+}
 ```
 
 ## When reporting work
