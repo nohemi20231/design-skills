@@ -15,7 +15,7 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 ## The cycle
 1. **Red**: write one small failing test for the next behavior on the list.
    - When the test names a type, method, field or constant that does not exist yet, add a stub so it compiles: a signature with the default body a Java IDE generates (`return null;` for an object, `return 0;` or `return false;` for a primitive, an empty body for `void`). Replace a generated throw or `TODO()`. The stub is part of red; green replaces its body.
-   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(result).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on the state the call should change, or `verify` the call it should make on a port ("Test doubles"); a failed `verify` is an `AssertionError` too.
+   - No line before the assertion calls a method on a stub's return value or unboxes it into a primitive (a stubbed builder in Arrange, `find(id).total()` in Act); Arrange builds new types with their constructors. Assert on the returned object itself (`assertThat(actual).isEqualTo(...)`, or one field with `extracting(Order::total)` or `returns(5, Order::total)`; not `extracting` with several functions, `satisfies` or `matches`, which run their function on the `null`), so a `null` fails on the assertion and not with a `NullPointerException`. For a `void` stub, assert on the state the call should change, or `verify` the call it should make on a port ("Test doubles"); a failed `verify` is an `AssertionError` too.
    - A primitive stub already returns `0` or `false`, so a test that expects that value passes at once: take a test that expects another value first. A later test that expects the default may pass on its first run; show that it can fail ("Pinning code that already works", step 3).
    - Run it and confirm it fails on its assertion for the expected reason: the runner reports a failure (`AssertionError`), not an error from a compile problem, a `NullPointerException` or a typo.
 2. **Green**: write the minimum code that passes.
@@ -34,8 +34,8 @@ Work in small red-green-refactor cycles. The `clean-code` skill governs the refa
 
 ## Good tests
 - Test observable behavior through the public API, never private methods or internals.
-- Each test checks one behavior and is named for it (`shouldRejectOrder_whenStockIsInsufficient`).
-- Structure each test as Arrange-Act-Assert. Keep tests independent and deterministic.
+- Each test checks one behavior and is named `situation_outcome` (`stockIsInsufficient_orderIsRejected`).
+- Structure each test as Arrange-Act-Assert, with the lines `// given`, `// when` and `// then` above the three parts. Name and layout apply to tests you add or change; leave the others as they are. Keep tests independent and deterministic.
 - Work out each expected value before the code runs: a literal, or arithmetic on the test's own inputs. Never copy or read it from the result, from the object under test or from a record the code wrote: such a test compares the code's answer with itself and cannot fail.
 - Control time, randomness, and IDs by injecting them. In a Spring scenario test that means a `@Primary` mutable clock bean the test advances between steps (`MutableClock`), never `LocalDate.now()` in the test or `Thread.sleep` to let something happen: await the row or reply that proves it happened, and when nothing asynchronous follows (a duplicate acked inside the request), wait for nothing.
 - A test that is hard to write is design feedback. Fix the design rather than forcing the test.
@@ -58,10 +58,13 @@ Before refactoring or changing code that has no tests, pin its current behavior 
 - Don't write a class only to record calls; `verify` does that. An in-memory fake is for a dependency whose state the code reads back, such as a repository.
 
 ```java
+// given
 OrderEvents events = mock(OrderEvents.class);
 
+// when
 new OrderService(events).confirm("order-1");
 
+// then
 verify(events).publish(new OrderConfirmed("order-1"));
 ```
 
@@ -78,6 +81,9 @@ verify(events).publish(new OrderConfirmed("order-1"));
 
 ## Java / Spring Boot notes
 - Use JUnit 5 and AssertJ. Use Mockito sparingly, only at boundaries: to stub answers, and to `verify` an interaction that is the behavior.
+- `@DisplayName` on the test class names the unit under test. A class that tests several methods or behaviors groups them in `@Nested` classes, each with its own `@DisplayName`.
+- Every test has a `@DisplayName` with one plain sentence that says what it proves; `@ParameterizedTest(name = "...")` says it per case.
+- The expected value sits in a local named `expected` and the result in `actual`, or in a name for what it holds: `assertThat(actual).isEqualTo(expected)`.
 - Unit-test domain and service classes without Spring. Construct them directly.
 - Use slice tests for adapters: `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
 - Use Testcontainers for real databases and brokers in integration tests. Don't use H2 as a stand-in for Postgres.
@@ -86,7 +92,7 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Use Spring Cloud Contract or Pact for contract tests.
 
 ## C# / .NET notes
-- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Subject_Outcome`.
+- Use xUnit: `[Fact(DisplayName = "a plain sentence")]`, or `[Theory]` with `[InlineData]`. The method is named `Situation_Outcome`.
 - A stub is a signature with `=> default;` (`=> false;` for a `bool`, an empty body for `void`); a new record or constant is declared and nothing more. A value type's default is `0`, `false` or an empty value, so take first a test that expects another value.
 - With warnings as errors an unread constructor parameter does not compile, so the stub reads it (`=> lines.Count < 0;`).
 - Assert on the returned value itself with one `Assert.Equal(expected, actual)`, so a `null` or a default fails on the assertion and not with a `NullReferenceException`.
@@ -96,12 +102,15 @@ verify(events).publish(new OrderConfirmed("order-1"));
 - Code that builds only for Windows: keep the rules in a project that targets plain `net`, and link the pure files into the test project (`<Compile Include="..." LinkBase="..." />`), so they run on any machine.
 
 ```csharp
+// given
 var events = Substitute.For<IOrderEvents>();
 
+// when
 new OrderService(events).Confirm("order-1");
 
+// then
 events.Received().Publish(new OrderConfirmed("order-1"));
 ```
 
 ## When reporting work
-Show the test list and mark which items are done. For each cycle, show the test, why it failed, and the change that made it pass.
+Show the test list and mark which items are done. In the pull request description and the final summary, list each new or changed test by its display name, when it has one. For each cycle, show the test, why it failed, and the change that made it pass.

@@ -2,6 +2,16 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.12.0 - One home per rule (2026-12-24)
+- `clean-code`: no comments in code that is added or changed; the name says it. A comment already in a method or class that is edited is questioned: a better name replaces it, and it stays only when no name can say it. The only comment lines to write are `// given`, `// when` and `// then` in a test. This replaces "comments explain why" and the owner of a TODO. The reason for an optimization goes in the commit message.
+- `clean-code`: no one-letter locals or fields.
+- `clean-code`: owns the copy rule. Two copies may stay, and the shared step is extracted before the third. It said "at the second or third case" before. `refactor-proposal` points to it.
+- `tdd`: owns how a test is named and laid out. A test is named `situation_outcome`, where it was `shouldRejectOrder_whenStockIsInsufficient`; `clean-code` no longer repeats the name. Every test that is added or changed has the lines `// given`, `// when` and `// then`, and both examples show them. The C# note says `Situation_Outcome`, where it was `Subject_Outcome`.
+- `clean-code`: conditions are asked in positive words, with the positive branch first.
+- `tdd`: the Java notes say how `@DisplayName`, `@Nested`, `expected` and `actual` are used, and a report lists tests by display name.
+- `refactor-proposal`: new tests are expected for an extracted class, no longer for an extracted method, because `tdd` never tests a private method.
+- Why: the owner's review corrections had stayed in one app's own rules, so the other apps still followed the old ones. Existing code and tests change only when they are touched.
+
 ## 1.11.1 - tdd is for all code (2026-12-23)
 - `tdd`: the description says to use it whenever code is written or changed, and no longer sends larger features to another skill. This takes back the boundary from 1.10.1. Why: of 26 graded pull requests that used `research-approve-build-verify` and recorded their skills, 16 never opened `tdd`. The README row says the same. No rule in the skill changed.
 
