@@ -62,6 +62,7 @@ Apply this skill whenever you produce or review code. System structure questions
 ## Comments
 - No comments in code you add or change: no doc comments (Javadoc, XML), block comments or line comments. A comment usually means the naming is wrong, so put what it would say into the name of the class, method, constant or test.
 - A comment that is already in a method or class you edit: ask why it exists. When a better name for the method, the class or a variable can say it, rename and delete the comment. When no name can say it, leave it.
+- A comment that your change makes wrong is deleted in the same change, also when it sits outside the lines you edit, such as the class comment above a method. Delete the whole statement or list that is no longer true, never correct it. If it held a reason that still applies, the name of a constant, method or class says it.
 - This holds for tests too: no `// given`, `// when` or `// then` (`tdd`, "Good tests").
 - Delete commented-out code. Unfinished work goes in a ticket, not in a TODO.
 
