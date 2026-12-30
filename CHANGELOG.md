@@ -2,6 +2,10 @@
 
 Versions match `plugin.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json`.
 
+## 1.14.0 - A wrong comment is deleted (2026-12-29)
+- `clean-code`: a comment that a change makes wrong is deleted in the same change, also when it sits outside the edited lines. It is never corrected. A reason that still applies goes into the name of a constant, method or class.
+- Why: in a test of the skill, a change added two day kinds to a class, and the comment above the class kept listing only the old ones. No rule covered it.
+
 ## 1.13.1 - Two descriptions in quotes (2026-12-24)
 - `clean-code` and `software-architecture`: the `description` line is in double quotes. It holds a colon followed by a space, which is not valid YAML without quotes, so the Copilot CLI did not load either skill. The words are the same, and no rule changed.
 
